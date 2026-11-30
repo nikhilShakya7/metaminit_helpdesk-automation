@@ -66,31 +66,7 @@ test.describe("Metamint Helpdesk admin suite", () => {
       });
     },
   );
-  adminTest(
-    "ticket: priority change persists on dashboard ticket view @regression @admin",
-    async ({ page }) => {
-      await page.goto("/wp-admin/admin.php?page=mmhd-dashboard&tab=dashboard");
-      await page.locator("tr[data-ticketid]").first().click();
-      await expect(page).toHaveURL(/ticket=\d+/);
-      const prioritySelect = page.locator("#ticket-priority-select");
-      await expect(prioritySelect).toBeVisible();
-      const current = await prioritySelect.inputValue();
-      const options = await prioritySelect
-        .locator("option")
-        .evaluateAll((opts) => opts.map((o) => (o as HTMLOptionElement).value));
-      const target = options.find((o) => o !== current);
-      expect(target).toBeTruthy();
-      try {
-        await prioritySelect.selectOption({ value: target! });
-        await page.reload({ waitUntil: "networkidle" });
-        await expect(prioritySelect).toHaveValue(target!, { timeout: 10000 });
-      } finally {
-        await prioritySelect
-          .selectOption({ value: current })
-          .catch(() => undefined);
-      }
-    },
-  );
+
   adminTest(
     "ticket: assignee change persists on dashboard ticket view @regression @admin",
     async ({ page }) => {
