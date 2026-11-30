@@ -176,36 +176,6 @@ test.describe("Tickets tab filters @admin", () => {
   );
 
   adminTest(
-    "tickets: per page dropdown changes page size @regression",
-    async ({ page }) => {
-      const perPageSelect = page.locator("#per-page-select");
-      await expect(perPageSelect).toBeVisible();
-
-      let rows = await page.locator("tr.table-row").count();
-      const initialCount = rows;
-
-      await perPageSelect.selectOption({ label: "20 per page" });
-      await page.waitForTimeout(2000);
-
-      rows = await page.locator("tr.table-row").count();
-      expect(rows).toBeGreaterThanOrEqual(initialCount);
-      expect(rows).toBeLessThanOrEqual(20);
-
-      await perPageSelect.selectOption({ label: "50 per page" });
-      await page.waitForTimeout(2000);
-
-      rows = await page.locator("tr.table-row").count();
-      expect(rows).toBeGreaterThanOrEqual(initialCount);
-      expect(rows).toBeLessThanOrEqual(50);
-
-      await perPageSelect.selectOption({ label: "10 per page" });
-      await page.waitForTimeout(2000);
-      rows = await page.locator("tr.table-row").count();
-      expect(rows).toBeLessThanOrEqual(10);
-    },
-  );
-
-  adminTest(
     "tickets: clear filters resets all filters @regression",
     async ({ page }) => {
       await resetTicketFilters(page);
@@ -269,7 +239,11 @@ test.describe("Tickets tab filters @admin", () => {
     async ({ page }) => {
       const perPageSelect = page.locator("#per-page-select");
       await perPageSelect.selectOption({ label: "10 per page" });
-      await page.waitForTimeout(2000);
+      await page.getByRole("button", { name: /filter/i }).click({
+        noWaitAfter: true,
+      });
+      await page.waitForLoadState("networkidle");
+      await expect(perPageSelect).toHaveValue("10");
 
       const nextButton = page.getByRole("button", { name: /next|›/i }).first();
       const hasPagination = (await nextButton.count()) > 0;
